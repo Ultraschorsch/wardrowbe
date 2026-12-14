@@ -47,6 +47,7 @@ from app.utils.clothing import (
     fill_missing_regions,
     has_wearable_piece,
     missing_regions,
+    remove_layered_top,
     remove_legwear,
 )
 from app.utils.color_seasons import get_palette
@@ -142,7 +143,7 @@ def resolve_outfit_items(
     number_map: dict[int, UUID],
     item_type_map: dict[UUID, str],
     mandatory_item_ids: set[UUID] | None,
-    drop_legwear: bool,
+    hot_day: bool,
 ) -> list[UUID]:
     valid_ids = picked_item_ids(outfit_data.get("items"), number_map)
 
@@ -155,10 +156,11 @@ def resolve_outfit_items(
     valid_ids = deduplicate_by_body_slot(
         valid_ids, item_type_map, mandatory_item_ids=mandatory_item_ids
     )
-    # Prompt wording alone does not keep small models from adding tights on a hot
-    # day; tights the user asked for stay.
-    if drop_legwear:
+    # Prompt wording alone does not keep small models from adding tights or a sweater over
+    # a tee on a hot day; pieces the user asked for stay.
+    if hot_day:
         valid_ids = remove_legwear(valid_ids, item_type_map, mandatory_item_ids or set())
+        valid_ids = remove_layered_top(valid_ids, item_type_map, mandatory_item_ids or set())
     return valid_ids
 
 
@@ -839,7 +841,7 @@ class RecommendationService:
                 ) from e
 
         preferences = user.preferences
-        drop_legwear = stays_above_hot_threshold(weather, preferences)
+        hot_day = stays_above_hot_threshold(weather, preferences)
         context = suggestion_context(
             weather, time_of_day, preferences, getattr(user, "body_measurements", None)
         )
@@ -928,7 +930,7 @@ class RecommendationService:
                     continue
 
                 item_ids = resolve_outfit_items(
-                    cached, number_map, item_type_map, mandatory_ids, drop_legwear
+                    cached, number_map, item_type_map, mandatory_ids, hot_day
                 )
                 if not has_wearable_piece(item_ids, item_type_map) or missing_regions(
                     item_ids, item_type_map
@@ -1029,7 +1031,7 @@ class RecommendationService:
                 outfit_data["_ai_model"] = result.model
                 outfit_data["_ai_endpoint"] = result.endpoint
                 item_ids = resolve_outfit_items(
-                    outfit_data, number_map, item_type_map, mandatory_ids, drop_legwear
+                    outfit_data, number_map, item_type_map, mandatory_ids, hot_day
                 )
                 # An answer with nothing usable fails rather than being built from scratch
                 # under a headline the AI wrote for other pieces.
@@ -1068,7 +1070,7 @@ class RecommendationService:
                 od["_ai_model"] = result.model
                 od["_ai_endpoint"] = result.endpoint
                 item_ids = resolve_outfit_items(
-                    od, number_map, item_type_map, mandatory_ids, drop_legwear
+                    od, number_map, item_type_map, mandatory_ids, hot_day
                 )
                 missing = missing_regions(item_ids, item_type_map)
                 if not has_wearable_piece(item_ids, item_type_map):

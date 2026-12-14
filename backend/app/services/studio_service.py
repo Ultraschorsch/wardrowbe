@@ -20,7 +20,7 @@ from app.services.item_service import ItemService
 from app.services.learning_service import LearningService
 from app.utils.clothing import canonical_item_order
 from app.utils.errors import Coded, CodedValueError
-from app.utils.timezone import get_user_today
+from app.utils.timezone import resolve_worn_date
 
 
 class ItemOwnershipError(Coded, Exception):
@@ -139,9 +139,8 @@ class StudioService:
             if candidate_id_set == requested_id_set:
                 return candidate
 
-        # Marking an undated outfit worn means it was worn today, as wear_today assumes.
-        if mark_worn and scheduled_for is None:
-            scheduled_for = get_user_today(user)
+        if mark_worn:
+            scheduled_for = resolve_worn_date(user, scheduled_for)
         effective_worn = scheduled_for if mark_worn else None
 
         outfit = Outfit(
@@ -215,6 +214,8 @@ class StudioService:
         ordered = self._order_items_canonically(items)
 
         effective_date = scheduled_for or original.scheduled_for
+        if effective_date is not None:
+            effective_date = resolve_worn_date(user, effective_date)
 
         replacement = Outfit(
             user_id=user.id,
@@ -333,7 +334,7 @@ class StudioService:
         if template.scheduled_for is not None:
             raise OutfitNotTemplateError("wear_today requires a lookbook template")
 
-        target_date = scheduled_for if scheduled_for is not None else get_user_today(user)
+        target_date = resolve_worn_date(user, scheduled_for)
 
         wear = Outfit(
             user_id=user.id,

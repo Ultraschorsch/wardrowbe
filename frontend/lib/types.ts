@@ -72,6 +72,11 @@ export interface Item {
   updated_at: string;
 }
 
+export interface RemoveBackgroundQueuedResponse {
+  status: 'queued';
+  job_id: string;
+}
+
 export interface ItemListResponse {
   items: Item[];
   total: number;
@@ -174,6 +179,7 @@ export interface Preferences {
   prefer_underused_items: boolean;
   variety_level: 'low' | 'moderate' | 'high';
   ai_endpoints: AIEndpoint[];
+  excluded_item_ids: string[];
 }
 
 export { CLOTHING_COLORS, CLOTHING_SUBTYPES } from '@/lib/generated/garment-vocabulary';
@@ -357,6 +363,8 @@ export interface Outfit {
   family_rating_average: number | null;
   family_rating_count: number | null;
   is_starter_suggestion: boolean;
+  wear_count?: number | null;
+  last_worn_at?: string | null;
   created_at: string;
 }
 
