@@ -612,7 +612,7 @@ export function ItemDetailDialog({ item, open, onOpenChange }: ItemDetailDialogP
                 action here, so it must stay reachable even when the row above
                 scrolls off (long name, many actions, or a narrow phone). */}
             <Button
-              variant="ghost"
+              variant={isEditing ? 'default' : 'ghost'}
               size="icon"
               className="flex-shrink-0"
               onClick={() => {
@@ -625,15 +625,11 @@ export function ItemDetailDialog({ item, open, onOpenChange }: ItemDetailDialogP
                 }
                 setIsEditing(!isEditing);
               }}
-              title={isEditing ? t('actions.cancelEditing') : t('actions.editItem')}
-              aria-label={isEditing ? t('actions.cancelEditing') : t('actions.editItem')}
+              title={t('actions.editItem')}
+              aria-label={t('actions.editItem')}
               aria-pressed={isEditing}
             >
-              {isEditing ? (
-                <X className="h-5 w-5" />
-              ) : (
-                <Pencil className="h-5 w-5" />
-              )}
+              <Pencil className="h-5 w-5" />
             </Button>
             <Button
               variant="ghost"

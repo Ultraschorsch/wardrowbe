@@ -136,7 +136,9 @@ class StudioService:
         requested_id_set = set(item_ids)
         for candidate in candidates:
             candidate_id_set = {oi.item_id for oi in candidate.items}
-            if candidate_id_set == requested_id_set:
+            # Fork: a double-tap repeats the same name; same items under another
+            # name is a deliberate second outfit (e.g. two lookbook entries).
+            if candidate_id_set == requested_id_set and candidate.name == name:
                 return candidate
 
         if mark_worn:

@@ -6,6 +6,7 @@ import { useScheduledOutfitsEnabled } from '@/lib/hooks/use-features'
 import { useSchedules, type Schedule } from '@/lib/hooks/use-notifications'
 
 vi.mock('next/image', () => ({ default: () => null }))
+vi.mock('@/components/photo-outfit-button', () => ({ PhotoOutfitButton: () => null }))
 vi.mock('@/lib/hooks/use-translated-constants', () => ({
   useColorLabel: () => (c: string) => c,
   useStyleLabel: () => (s: string) => s,
