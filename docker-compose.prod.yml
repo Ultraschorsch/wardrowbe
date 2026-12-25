@@ -52,7 +52,7 @@ x-backend-env: &backend-env
 services:
   # PostgreSQL Database
   postgres:
-    image: postgres:15-alpine
+    image: postgres:15-alpine@sha256:9b8a3e9df409af98166c2faa940273f65a7a09fe4d5639c12027106aaaf3f8c1
     container_name: wardrobe_postgres
     labels:
       # Updates bewusst manuell (Arcane: nicht prüfen, nicht installieren)
@@ -75,7 +75,7 @@ services:
 
   # Redis for job queue
   redis:
-    image: redis:7-alpine
+    image: redis:7-alpine@sha256:7f7d30b7fdd09467bac58198a1f166dd69789d348d4fe859cccb20e0cf287fbe
     container_name: wardrobe_redis
     labels:
       # Updates bewusst manuell (Arcane: nicht prüfen, nicht installieren)
@@ -232,7 +232,7 @@ services:
   # Nginx reverse proxy (internal routing)
   # Auth is handled by external proxy (TinyAuth/Authentik/OIDC)
   nginx:
-    image: nginx:alpine
+    image: nginx:alpine@sha256:25a0ee122bb000ec1286aa01f6dd34c8e01fb1a2c730e723398c513093cdc2c8
     container_name: wardrobe_nginx
     labels:
       # Updates bewusst manuell (Arcane: nicht prüfen, nicht installieren)
