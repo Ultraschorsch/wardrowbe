@@ -54,6 +54,10 @@ services:
   postgres:
     image: postgres:15-alpine
     container_name: wardrobe_postgres
+    labels:
+      # Updates bewusst manuell (Arcane: nicht prüfen, nicht installieren)
+      - com.getarcaneapp.arcane.updater=false
+      - com.getarcaneapp.arcane.update-check=false
     restart: unless-stopped
     environment:
       POSTGRES_USER: ${POSTGRES_USER:-wardrobe}
@@ -73,6 +77,10 @@ services:
   redis:
     image: redis:7-alpine
     container_name: wardrobe_redis
+    labels:
+      # Updates bewusst manuell (Arcane: nicht prüfen, nicht installieren)
+      - com.getarcaneapp.arcane.updater=false
+      - com.getarcaneapp.arcane.update-check=false
     restart: unless-stopped
     volumes:
       - redis_data:/data
@@ -226,6 +234,10 @@ services:
   nginx:
     image: nginx:alpine
     container_name: wardrobe_nginx
+    labels:
+      # Updates bewusst manuell (Arcane: nicht prüfen, nicht installieren)
+      - com.getarcaneapp.arcane.updater=false
+      - com.getarcaneapp.arcane.update-check=false
     restart: unless-stopped
     ports:
       - "${NGINX_BIND_ADDR:-0.0.0.0}:${NGINX_PORT:-8080}:80"
